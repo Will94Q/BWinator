@@ -1,0 +1,23 @@
+from playwright.sync_api import sync_playwright
+OUT='/tmp/bw-shots/'; errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,reduced_motion='reduce')
+    ctx.grant_permissions(['clipboard-read','clipboard-write'], origin='http://127.0.0.1:8765')
+    pg=ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' and 'fonts' not in m.text else None)
+    pg.goto('http://127.0.0.1:8765/'); pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_timeout(300)
+    close=lambda: pg.locator('.sheet [data-act="close"].done').last.click()
+    pg.click('[data-act="addPerson"]'); pg.fill('[data-pf="name"]','阿凱'); pg.wait_for_timeout(100)
+    pg.screenshot(path=OUT+'80_avatar_sheet.png', full_page=False)
+    pg.click('.sheet [data-act="pickKind"][data-val="rabbit"][data-style="playful"]'); pg.wait_for_timeout(1200)
+    pg.locator('.sheet').last.screenshot(path=OUT+'81_avatar_picked.png')
+    close()
+    imgs=lambda: pg.eval_on_selector_all('.switcher img','e=>e.map(x=>x.getAttribute("src"))')
+    print('bookshop theme:', imgs())
+    pg.evaluate("()=>{BWStore.pref().theme='quiet-sage'; BWStore.savePref(); BWApp.render();}"); pg.wait_for_timeout(200)
+    print('quiet theme:', imgs())
+    pg.evaluate("()=>{const s=BWStore.get(); s.books=[{id:'b1',title:'測試書',price:'100',ownerId:s.people[1].id,kind:'buy'}]; BWStore.save(); BWApp.render();}")
+    pg.click('[data-act="open"][data-layer="split"]'); pg.click('[data-act="share"]'); pg.wait_for_timeout(500)
+    url=pg.evaluate('navigator.clipboard.readText()')
+    pg2=ctx.new_page(); pg2.goto(url); pg2.wait_for_timeout(500)
+    print('share imgs:', pg2.eval_on_selector_all('#app img','e=>e.map(x=>x.getAttribute("src"))'))
+    print('errors', errs); b.close()

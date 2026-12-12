@@ -1,0 +1,16 @@
+{
+  "name": "BookWalker Planner",
+  "short_name": "BW Planner",
+  "description": "購書規劃・優惠試算・合購分帳（BOOK☆WALKER 非官方工具）",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F1E5",
+  "theme_color": "#F7F1E5",
+  "icons": [
+    { "src": "icons/b1-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/b1-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/b1-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

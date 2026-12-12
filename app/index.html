@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BookWalker Planner</title>
+<meta name="description" content="購書規劃・優惠試算・合購分帳（BOOK☆WALKER 非官方工具）">
+<meta name="theme-color" content="#F7F1E5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BW Planner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/b1-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/b1-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="title/title.css">
+</head>
+<body>
+<main class="app" id="app" aria-live="polite"></main>
+<div class="result hidden" id="result"></div>
+<div id="layer"></div>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p style="padding:24px">這個工具需要開啟 JavaScript。</p></noscript>
+<script src="title/title-data.js"></script>
+<script src="title/title.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/parse.js"></script>
+<script src="js/avatars.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

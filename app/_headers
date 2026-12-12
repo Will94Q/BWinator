@@ -1,0 +1,10 @@
+# Netlify 會讀這個檔案。
+# CSP 的 script-src 沒有 'unsafe-inline'：依 Netlify 官方文件，這樣「Powered by Netlify」標誌就不會顯示。
+# 這個 app 的程式全部放在外部 .js 檔、沒有 onclick 之類的寫法，所以加了這個設定不會壞。
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/sw.js
+  Cache-Control: no-cache

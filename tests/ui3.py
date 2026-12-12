@@ -1,0 +1,43 @@
+import re
+from playwright.sync_api import sync_playwright
+OUT='/tmp/bw-shots/'
+wt=re.search(r"const t=`(.*?)`;", open('wish.test.js',encoding='utf8').read(), re.S).group(1)
+page=re.search(r'const page = `(.*?)`;', open('parse.test.js',encoding='utf8').read(), re.S).group(1)
+errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,reduced_motion='reduce')
+    pg=ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type=='error' else None)
+    pg.add_init_script("document.addEventListener('securitypolicyviolation', e => console.error('CSP ' + e.violatedDirective))")
+    pg.goto('http://127.0.0.1:8765/'); pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_timeout(300)
+    vis=pg.evaluate("getComputedStyle(document.getElementById('toast')).visibility"); print('toast hidden:', vis); assert vis=='hidden'
+    close=lambda: pg.locator('.sheet [data-act="close"].done').last.click()
+    pg.click('[data-act="addPerson"]'); close()
+    # 優惠設定：券＋滿額
+    pg.click('[data-act="open"][data-layer="discount"]')
+    pg.click('[data-act="ruleType"][data-kind="coupon"][data-val="fixed"]'); pg.fill('[data-bind="coupon.threshold"]','299'); pg.fill('[data-bind="coupon.value"]','20')
+    pg.click('.page [data-act="close"]')
+    pg.click('[data-act="tab"][data-val="wish"]')
+    pg.click('[data-act="open"][data-layer="wishPaste"]')
+    pg.fill('[data-act-input="wishPage"]', wt); pg.wait_for_timeout(150); pg.screenshot(path=OUT+'30_wishpaste.png')
+    pg.click('[data-act="wishAddParsed"]')
+    pg.fill('[data-act-input="wishPage"]', page); pg.wait_for_timeout(150)
+    print('dup check:', pg.inner_text('.found'), '|', pg.inner_text('[data-act="wishAddParsed"]')); pg.click('[data-act="wishAddParsed"]')
+    close()
+    print('wish:', pg.evaluate('BWStore.wish().map(w=>[w.title,w.orig,w.price,w.author,w.series])'))
+    pg.click('[data-act="wfSort"][data-val="off"]'); pg.wait_for_timeout(100)
+    print('sort off:', pg.eval_on_selector_all('.wish-row .ttl','e=>e.map(x=>x.textContent)'))
+    pg.click('[data-act="wfOpen"]'); pg.click('[data-act="wfSale"]'); pg.fill('[data-wf="max"]','100'); pg.wait_for_timeout(100)
+    shown=pg.eval_on_selector_all('.wish-row .ttl','e=>e.map(x=>x.textContent)'); print('sale & ≤100:', shown)
+    pg.fill('[data-wf="q"]','學長'); pg.wait_for_timeout(100)
+    print('search:', pg.eval_on_selector_all('.wish-row .ttl','e=>e.map(x=>x.textContent)'))
+    pg.fill('[data-wf="q"]',''); pg.click('[data-act="wfClear"]'); pg.click('[data-act="wfSort"][data-val="series"]'); pg.wait_for_timeout(100)
+    pg.click('[data-act="wishAll"]'); pg.wait_for_timeout(100)
+    pg.screenshot(path=OUT+'31_wishlist.png', full_page=True)
+    pg.click('[data-act="open"][data-layer="trial"]'); pg.wait_for_timeout(150); pg.screenshot(path=OUT+'32_trial.png')
+    print('trial:', pg.inner_text('.sheet .sum').replace('\n',' | '))
+    pg.click('[data-act="trialSave"]'); pg.wait_for_timeout(100)
+    print('saved:', pg.evaluate('BWStore.savedList().map(x=>x.name)'))
+    pg.click('.sheet [data-act="wishToCart"]'); pg.wait_for_timeout(200)
+    print('cart:', pg.evaluate('BWStore.get().books.map(b=>[b.title,b.price,b.orig.value,b.author,b.series])'))
+    pg.click('[data-act="tab"][data-val="wish"]'); pg.click('[data-act="wishEdit"]'); pg.wait_for_timeout(100); pg.screenshot(path=OUT+'33_wishitem.png')
+    print('errors', errs); b.close()

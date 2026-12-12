@@ -1,0 +1,4 @@
+# Netlify：只發佈 app 資料夾（tests 等不會上網站）
+[build]
+  publish = "app"
+  command = ""
